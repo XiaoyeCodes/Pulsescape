@@ -4,6 +4,7 @@ import {getPalette} from '../palettes'
 import {studio,useStudio} from '../../store/studio'
 import {selected} from '../../store/player'
 import {analysis,frameFeatures} from '../../audio/analysis-link'
+import {VJ} from './vj'
 export let output:HTMLCanvasElement|undefined
 export const renderStats={fallback:false,contexts:0,livePresets:0,switches:0,scale:1}
 export let onVisualFrame:((time:number)=>void)|undefined
@@ -12,7 +13,7 @@ function canvas(){return document.createElement('canvas')}
 export class VisualEngine{
  private active?:VisualPreset;private layer?:HTMLCanvasElement;private ticket=0;private raf=0;private stop:()=>void;private observer:ResizeObserver
  private w=1;private h=1;private last=0;private frames=0;private elapsed=0;private disposed=false
- private g:CanvasRenderingContext2D;private gpu=canvas();private flat=canvas();private snapshot=canvas();private bloom=canvas();private tint=canvas();private transition=-1;private pattern?:CanvasPattern;private scale=1;private slow=0;private recovered=true
+ private vj=new VJ();private g:CanvasRenderingContext2D;private gpu=canvas();private flat=canvas();private snapshot=canvas();private bloom=canvas();private tint=canvas();private transition=-1;private pattern?:CanvasPattern;private scale=1;private slow=0;private recovered=true
  constructor(readonly screen:HTMLCanvasElement){
    output=screen;this.g=screen.getContext('2d',{alpha:false})!
    this.gpu.addEventListener('webglcontextlost',this.lost);this.gpu.addEventListener('webglcontextrestored',this.restored)
@@ -45,7 +46,8 @@ export class VisualEngine{
  private frame=(now:number)=>{if(this.disposed)return
  const realDt=(now-(this.last||now))/1000,dt=Math.min(.1,realDt);this.last=now;this.frames++;this.elapsed+=realDt
  if(this.elapsed>=1){analysis.fps=this.frames/this.elapsed;this.frames=0;this.elapsed=0;this.slow=analysis.fps<55?this.slow+1:0;if(this.slow>=2&&this.scale>.52){this.scale=Math.max(.5,this.scale*.84);this.resize();this.slow=0}}
- const start=performance.now();if(this.active&&this.layer&&this.screen.clientWidth){const f=frameFeatures();this.active.update(f,dt);this.active.render();this.g.globalAlpha=studio().post.trails?.28:1;this.g.drawImage(this.layer,0,0,this.w,this.h);this.g.globalAlpha=1;this.post(now);onVisualFrame?.(now)}
+ const start=performance.now();if(this.active&&this.layer&&this.screen.clientWidth){const f=frameFeatures();this.active.update(f,dt);this.active.render();this.g.globalAlpha=studio().post.trails?.28:1;this.g.drawImage(this.layer,0,0,this.w,this.h);this.g.globalAlpha=1;this.post(now);this.vj.frame(now);onVisualFrame?.(now)}
  analysis.frameMs=performance.now()-start;this.raf=requestAnimationFrame(this.frame)}
  dispose(){this.disposed=true;this.ticket++;cancelAnimationFrame(this.raf);this.stop();this.observer.disconnect();this.release();this.gpu.removeEventListener('webglcontextlost',this.lost);this.gpu.removeEventListener('webglcontextrestored',this.restored);if(renderStats.contexts)this.gpu.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();renderStats.contexts=0;if(output===this.screen)output=undefined}
 }
+
