@@ -1,2 +1,2 @@
-import {canvasPreset} from '../canvas'
-export default ()=>canvasPreset('orbit')
+import { canvasPreset } from '../canvas'
+export default () => canvasPreset('orbit')

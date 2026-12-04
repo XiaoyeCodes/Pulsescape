@@ -5,22 +5,23 @@
   "type": "module",
   "packageManager": "pnpm@10.28.1",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build && node scripts/offline.mjs",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run --coverage",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm build && playwright test",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "bench": "node scripts/benchmark.mjs"
   },
   "dependencies": {
+    "lucide-react": "0.468.0",
+    "music-metadata": "10.9.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "zustand": "5.0.3",
     "three": "0.174.0",
-    "lucide-react": "0.468.0",
-    "music-metadata": "10.9.1"
+    "zustand": "5.0.3"
   },
   "devDependencies": {
     "@playwright/test": "1.57.0",
@@ -29,11 +30,13 @@
     "@types/react-dom": "18.3.6",
     "@types/three": "0.174.0",
     "@vitejs/plugin-react": "4.4.1",
+    "@vitest/browser": "2.1.9",
     "@vitest/coverage-v8": "2.1.9",
     "autoprefixer": "10.4.21",
     "eslint": "9.23.0",
     "eslint-plugin-react-hooks": "5.2.0",
     "globals": "16.0.0",
+    "playwright": "1.57.0",
     "postcss": "8.5.3",
     "prettier": "3.5.3",
     "tailwindcss": "3.4.17",

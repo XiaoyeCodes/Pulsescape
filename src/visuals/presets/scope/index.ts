@@ -1,2 +1,2 @@
-import {canvasPreset} from '../canvas'
-export default ()=>canvasPreset('scope')
+import { canvasPreset } from '../canvas'
+export default () => canvasPreset('scope')

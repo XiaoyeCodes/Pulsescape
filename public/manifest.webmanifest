@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Pulsescape — Visualizer Studio",
+  "short_name": "Pulsescape",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101112",
+  "theme_color": "#141516",
+  "lang": "en",
+  "description": "Offline audio and generative visual studio",
+  "icons": [
+    {
+      "src": "icons/pulse-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/pulse-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

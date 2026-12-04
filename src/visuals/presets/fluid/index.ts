@@ -1,2 +1,2 @@
-import {gpuPreset} from '../gpu'
-export default ()=>gpuPreset('fluid')
+import { gpuPreset } from '../gpu'
+export default () => gpuPreset('fluid')

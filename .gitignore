@@ -5,3 +5,5 @@ test-results/
 playwright-report/
 .tmp/
 *.tsbuildinfo
+tests/browser/__screenshots__/
+release/
