@@ -1,0 +1,4 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{color-scheme:dark;font-family:Inter,"Segoe UI",sans-serif;background:#101112;color:#f5f4f2}body{margin:0}header,main{padding:24px}button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid #ff8041;outline-offset:3px}
