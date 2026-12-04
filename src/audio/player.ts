@@ -15,6 +15,9 @@ export class AudioPlayer{
   protected loaded=''
   private synth?:Worker
   private cancelSynth?:()=>void
+  private liveStream?:MediaStream
+  private liveNode?:MediaStreamAudioSourceNode
+  private fetcher?:AbortController
   onBuffer?:(buffer:AudioBuffer,id:string)=>void
   onContext?:(ctx:AudioContext,input:GainNode)=>void
   onNewTrack?:()=>void
@@ -35,7 +38,8 @@ export class AudioPlayer{
   mute(){patchPlayer({muted:!player().muted});this.syncVolume()}
   position(){return Math.min(this.buffer?.duration??Infinity,this.offset+(player().playing&&this.ctx?this.ctx.currentTime-this.started:0))}
   protected detach(){if(this.source){this.source.onended=null;this.source.stop();this.source.disconnect();this.source=undefined}}
-  pause(){this.offset=this.position();this.generation++;this.detach();this.cancelSynth?.();patchPlayer({playing:false,loading:false})}
+  pause(){this.offset=this.position();this.generation++;this.detach();this.cancelSynth?.();this.fetcher?.abort();this.liveNode?.disconnect();this.liveNode=undefined
+    this.liveStream?.getTracks().forEach(track=>{track.onended=null;track.stop()});this.liveStream=undefined;patchPlayer({playing:false,loading:false,live:''})}
   reset(){this.pause();this.offset=0;this.loaded='';this.buffer=undefined;this.onNewTrack?.()}
   private async demo(index:number,ctx:AudioContext,id:string){
     const worker=new Worker(new URL('./sources/synth.worker.ts',import.meta.url),{type:'module'})
@@ -49,6 +53,10 @@ export class AudioPlayer{
   protected async decode(t:Track,ctx:AudioContext){
     if(t.kind==='demo')return this.demo(t.demo!,ctx,t.id)
     if(t.file){const b=await ctx.decodeAudioData(await t.file.arrayBuffer());updateTrack(t.id,{peaks:waveformPeaks(b.getChannelData(0))});return b}
+    if(t.url){this.fetcher=new AbortController()
+      try{const r=await fetch(t.url,{mode:'cors',credentials:'omit',signal:this.fetcher.signal});if(!r.ok)throw Error()
+       const b=await ctx.decodeAudioData(await r.arrayBuffer());updateTrack(t.id,{peaks:waveformPeaks(b.getChannelData(0))});return b
+      }catch{throw Error(tr('Cannot load this URL. Check the audio format and the server’s CORS permissions.','无法加载直链，请检查音频格式和服务器的跨域权限。'))}}
     throw new Error(tr('Audio source unavailable','音频源不可用'))
   }
   async play(id=player().current){
@@ -69,6 +77,23 @@ export class AudioPlayer{
   }
   toggle(){if(player().playing||player().loading)this.pause();else void this.play()}
   step(n:number){const id=nextId(n);if(id)void this.play(id)}
+  async addUrl(value:string){let url:URL;try{url=new URL(value);if(!['http:','https:'].includes(url.protocol))throw Error()}catch{notify(tr('Enter an HTTP or HTTPS audio URL.','请输入 HTTP 或 HTTPS 音频直链。'));return}
+    const id=crypto.randomUUID();patchPlayer(s=>({queue:[...s.queue,{id,kind:'url',url:url.href,title:url.pathname.split('/').pop()||url.hostname,artist:url.hostname,style:'URL',duration:0}]}));await this.play(id)}
+  async capture(kind:'mic'|'system'){
+    this.reset();const run=++this.generation;patchPlayer({loading:true})
+    let acquired:MediaStream|undefined
+    try{const devices=navigator.mediaDevices
+      if(!devices)throw Error('unavailable')
+      const pending=kind==='mic'?devices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}):devices.getDisplayMedia({video:true,audio:true})
+      const [ctx,stream]=await Promise.all([this.activate(),pending.then(s=>{acquired=s;return s})])
+      if(run!==this.generation){stream.getTracks().forEach(t=>t.stop());return}
+      if(!stream.getAudioTracks().length)throw Error('no-audio')
+      this.liveStream=stream;this.liveNode=ctx.createMediaStreamSource(stream);this.liveNode.connect(this.input!)
+      for(const track of stream.getTracks())track.onended=()=>{if(this.liveStream===stream)this.reset()}
+      this.started=ctx.currentTime;patchPlayer({playing:true,loading:false,live:kind});this.syncVolume()
+    }catch(e){acquired?.getTracks().forEach(t=>t.stop());if(run!==this.generation)return;patchPlayer({loading:false})
+      notify(e instanceof Error&&e.message==='no-audio'?tr('The shared tab has no audio track. Enable “Share tab audio” and try again.','未获得音轨，请在共享时勾选“分享标签页音频”。'):tr('Audio input unavailable. Check the browser permission and selected device.','音频输入不可用，请检查浏览器权限和所选设备。'))}
+  }
   seek(t:number){if(player().live)return;const playing=player().playing;this.pause();this.offset=Math.max(0,Math.min(this.buffer?.duration??selected()?.duration??0,t));if(playing)void this.play()}
   async importFiles(files:File[]){
     const tracks=enqueueFiles(files)
