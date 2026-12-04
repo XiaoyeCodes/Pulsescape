@@ -1,9 +1,10 @@
 import { descriptor, catalog } from '../visuals/core/catalog'
 import { cleanParams } from '../visuals/core/types'
 import { palettes } from '../visuals/palettes'
-import { studio, useStudio, type Post } from '../store/studio'
+import { studio, useStudio, type Engine, type Post } from '../store/studio'
 export interface SceneConfig {
   v: 1
+  engine: Engine
   effect: string
   palette: string
   values: Record<string, number>
@@ -15,8 +16,15 @@ export interface SavedPreset {
 }
 const storageKey = 'pulsescape.presets.v1'
 export function currentConfig(): SceneConfig {
-  const { effect, palette, values, post } = studio()
-  return { v: 1, effect, palette, values: { ...values }, post: { ...post } }
+  const { engine, effect, palette, values, post } = studio()
+  return {
+    v: 1,
+    engine,
+    effect,
+    palette,
+    values: { ...values },
+    post: { ...post },
+  }
 }
 function record(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -25,6 +33,9 @@ export function parseConfig(raw: unknown): SceneConfig {
   if (
     !record(raw) ||
     raw.v !== 1 ||
+    (raw.engine !== undefined &&
+      raw.engine !== 'native' &&
+      raw.engine !== 'three') ||
     !catalog.some((d) => d.id === raw.effect) ||
     !palettes.some((p) => p.id === raw.palette)
   )
@@ -39,6 +50,7 @@ export function parseConfig(raw: unknown): SceneConfig {
   ) as Record<Post, boolean>
   return {
     v: 1,
+    engine: raw.engine === 'three' ? 'three' : 'native',
     effect: def.id,
     palette: raw.palette as string,
     values: cleanParams(def.params, record(raw.values) ? raw.values : {}),
@@ -46,8 +58,8 @@ export function parseConfig(raw: unknown): SceneConfig {
   }
 }
 export function applyConfig(v: unknown) {
-  const { effect, palette, values, post } = parseConfig(v)
-  useStudio.setState({ effect, palette, values, post })
+  const { engine, effect, palette, values, post } = parseConfig(v)
+  useStudio.setState({ engine, effect, palette, values, post })
 }
 export function toHash(scene: SceneConfig) {
   return '#scene=' + encodeURIComponent(JSON.stringify(scene))

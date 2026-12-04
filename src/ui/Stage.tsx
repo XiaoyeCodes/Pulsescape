@@ -15,6 +15,7 @@ export default function Stage({
   const [fallback, setFallback] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null),
     effect = useStudio((s) => s.effect),
+    engine = useStudio((s) => s.engine),
     p = descriptor(effect),
     t = useText()
   useEffect(() => {
@@ -60,9 +61,11 @@ export default function Stage({
         <span className="enginechip">
           {fallback
             ? t('Canvas 2D fallback', 'Canvas 2D 降级')
-            : p.renderer === 'webgl'
-              ? 'WebGL 2'
-              : 'Canvas 2D'}
+            : engine === 'three' || p.id === 'sphere'
+              ? 'Three.js'
+              : p.renderer === 'webgl'
+                ? 'WebGL 2'
+                : 'Canvas 2D'}
         </span>
       </div>
       <div className="stage-bottom">

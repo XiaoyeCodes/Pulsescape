@@ -1,16 +1,19 @@
 {
-  "date": "2026-12-04T02:35:00.691Z",
+  "date": "2026-12-04T04:27:30.094Z",
   "os": "Windows_NT 10.0.26200",
   "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
   "browser": "143.0.7499.4",
   "effect": "terrain",
+  "largestPointDraw": 100000,
+  "engine": "native",
   "speakerOutput": "muted",
   "performance": {
     "frames": 1000,
-    "seconds": 10.000200000000001,
-    "meanFps": 99.9980000399992,
+    "gpuDrawCalls": 2000,
+    "seconds": 10,
+    "meanFps": 100,
     "medianFrameMs": 10,
-    "p95FrameMs": 10.100000000000364,
+    "p95FrameMs": 10.200000000000728,
     "viewport": [
       1920,
       1080
@@ -23,10 +26,11 @@
   "scenes": {
     "terrain": {
       "frames": 1000,
-      "seconds": 10.000200000000001,
-      "meanFps": 99.9980000399992,
+      "gpuDrawCalls": 2000,
+      "seconds": 10,
+      "meanFps": 100,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.100000000000364,
+      "p95FrameMs": 10.200000000000728,
       "viewport": [
         1920,
         1080
@@ -38,10 +42,11 @@
     },
     "spectra": {
       "frames": 220,
+      "gpuDrawCalls": 0,
       "seconds": 2.2000999999999986,
       "meanFps": 99.99545475205679,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.100000000002183,
       "viewport": [
         1920,
         1080
@@ -53,10 +58,11 @@
     },
     "orbit": {
       "frames": 220,
-      "seconds": 2.2,
-      "meanFps": 100,
+      "gpuDrawCalls": 0,
+      "seconds": 2.200100000000002,
+      "meanFps": 99.99545475205663,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.100000000002183,
       "viewport": [
         1920,
         1080
@@ -68,10 +74,11 @@
     },
     "scope": {
       "frames": 220,
+      "gpuDrawCalls": 0,
       "seconds": 2.2,
       "meanFps": 100,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.100000000002183,
       "viewport": [
         1920,
         1080
@@ -83,10 +90,11 @@
     },
     "particles": {
       "frames": 220,
-      "seconds": 2.2,
-      "meanFps": 100,
+      "gpuDrawCalls": 440,
+      "seconds": 2.200100000000002,
+      "meanFps": 99.99545475205663,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.100000000002183,
       "viewport": [
         1920,
         1080
@@ -98,10 +106,11 @@
     },
     "tunnel": {
       "frames": 220,
+      "gpuDrawCalls": 440,
       "seconds": 2.2,
       "meanFps": 100,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.10000000000582,
       "viewport": [
         1920,
         1080
@@ -112,11 +121,12 @@
       ]
     },
     "fluid": {
-      "frames": 220,
-      "seconds": 2.2,
-      "meanFps": 100,
+      "frames": 221,
+      "gpuDrawCalls": 1989,
+      "seconds": 2.209700000000004,
+      "meanFps": 100.01357650359758,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.19999999999709,
       "viewport": [
         1920,
         1080
@@ -128,10 +138,11 @@
     },
     "fractal": {
       "frames": 221,
-      "seconds": 2.2100999999999984,
-      "meanFps": 99.99547531785899,
+      "gpuDrawCalls": 442,
+      "seconds": 2.21,
+      "meanFps": 100,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.10000000000582,
       "viewport": [
         1920,
         1080
@@ -142,11 +153,12 @@
       ]
     },
     "sphere": {
-      "frames": 220,
-      "seconds": 2.2,
-      "meanFps": 100,
+      "frames": 221,
+      "gpuDrawCalls": 221,
+      "seconds": 2.209800000000003,
+      "meanFps": 100.0090505928137,
       "medianFrameMs": 10,
-      "p95FrameMs": 10.099999999998545,
+      "p95FrameMs": 10.10000000000582,
       "viewport": [
         1920,
         1080
@@ -157,9 +169,10 @@
       ]
     },
     "type": {
-      "frames": 220,
-      "seconds": 2.2000999999999986,
-      "meanFps": 99.99545475205679,
+      "frames": 221,
+      "gpuDrawCalls": 0,
+      "seconds": 2.2099000000000015,
+      "meanFps": 100.00452509163304,
       "medianFrameMs": 10,
       "p95FrameMs": 10.099999999998545,
       "viewport": [
@@ -187,8 +200,8 @@
       "TransformFeedback": 0
     },
     "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "domNodes": 598,
-    "jsHeapBytes": 5721820
+    "domNodes": 608,
+    "jsHeapBytes": 5757936
   },
   "after20": {
     "contexts": 1,
@@ -205,9 +218,9 @@
       "TransformFeedback": 0
     },
     "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-    "domNodes": 598,
-    "jsHeapBytes": 5743892
+    "domNodes": 608,
+    "jsHeapBytes": 5776864
   },
-  "heapDeltaBytes": 22072,
+  "heapDeltaBytes": 18928,
   "errors": []
 }

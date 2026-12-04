@@ -8,6 +8,7 @@ const server = await preview({
   preview: { host: '127.0.0.1', port: 0 },
 })
 const port = server.httpServer.address().port
+const three = process.argv.includes('--three')
 const browser = await chromium.launch({
   channel: 'chromium',
   headless: true,
@@ -39,6 +40,23 @@ try {
       return ctx
     }
     const proto = WebGL2RenderingContext.prototype
+    let draws = 0,
+      mostPoints = 0
+    for (const method of [
+      'drawArrays',
+      'drawElements',
+      'drawArraysInstanced',
+      'drawElementsInstanced',
+    ]) {
+      const original = proto[method]
+      proto[method] = function (...args) {
+        draws++
+        if (method === 'drawArrays' && args[0] === this.POINTS)
+          mostPoints = Math.max(mostPoints, args[2])
+        return original.apply(this, args)
+      }
+    }
+    window.draws = () => ({ draws, mostPoints })
     for (const type of [
       'Buffer',
       'Framebuffer',
@@ -79,6 +97,12 @@ try {
     }
   })
   await page.goto('http://127.0.0.1:' + port + '/')
+  if (three) {
+    await page.getByLabel('Filter effects').selectOption('three')
+    await page.waitForFunction(
+      () => document.querySelector('.stage canvas').dataset.engine === 'three',
+    )
+  }
   await page.getByRole('button', { name: 'Play demo', exact: true }).click()
   await page.locator('h1').click()
   await page.keyboard.press('h')
@@ -87,6 +111,7 @@ try {
     const c = document.querySelector('.stage canvas'),
       times = []
     let previous = await new Promise((r) => requestAnimationFrame(r))
+    const initialDraws = window.draws().draws
     const start = previous
     while (previous - start < duration) {
       const now = await new Promise((r) => requestAnimationFrame(r))
@@ -97,6 +122,7 @@ try {
       r = c.getBoundingClientRect()
     return {
       frames: times.length,
+      gpuDrawCalls: window.draws().draws - initialDraws,
       seconds: (previous - start) / 1000,
       meanFps: (times.length * 1000) / (previous - start),
       medianFrameMs: sorted[Math.floor(sorted.length / 2)],
@@ -116,6 +142,12 @@ try {
     await page.keyboard.press('h')
     await page.waitForTimeout(2400)
     const id = await page.locator('.stage canvas').getAttribute('data-effect')
+    if (
+      three &&
+      (await page.locator('.stage canvas').getAttribute('data-engine')) !==
+        'three'
+    )
+      throw Error('Unexpected fallback: ' + id)
     scenes[id] = await page.evaluate(sampleFrames, 2200)
   }
   await page.mouse.move(5, 5)
@@ -166,6 +198,8 @@ try {
     cpu: os.cpus()[0].model,
     browser: browser.version(),
     effect: 'terrain',
+    largestPointDraw: await page.evaluate(() => window.draws().mostPoints),
+    engine: three ? 'three' : 'native',
     speakerOutput: 'muted',
     performance: performanceData,
     scenes,
@@ -177,10 +211,16 @@ try {
   console.log(JSON.stringify(measurement, null, 2))
   await mkdir('docs', { recursive: true })
   await writeFile(
-    'docs/benchmark.json',
+    three ? 'docs/benchmark-three.json' : 'docs/benchmark.json',
     JSON.stringify(measurement, null, 2) + '\n',
   )
   if (
+    Object.keys(scenes).length !== 10 ||
+    measurement.largestPointDraw !== 100000 ||
+    (three &&
+      Object.values(scenes).some(
+        (scene) => scene.gpuDrawCalls < scene.frames,
+      )) ||
     after20.contexts !== 1 ||
     JSON.stringify(baseline.objects) !== JSON.stringify(after20.objects) ||
     warnings.length

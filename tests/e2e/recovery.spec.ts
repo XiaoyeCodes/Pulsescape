@@ -6,31 +6,48 @@ declare global {
   }
 }
 test.use({ locale: 'en-US' })
-test('survives and restores a lost WebGL context', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext
-    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-      value: function (this: HTMLCanvasElement, ...args: unknown[]) {
-        const result = Reflect.apply(original, this, args)
-        if (args[0] === 'webgl2' && result) window.testGL = result
-        return result
-      },
-    })
-  })
-  await page.goto('/')
-  const canvas = page.locator('.stage canvas')
-  await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
-  await page.evaluate(() => {
-    window.testLoss = window.testGL.getExtension('WEBGL_lose_context')!
-    window.testLoss.loseContext()
-  })
-  await expect(canvas).toHaveAttribute('data-renderer', 'canvas2d')
-  await expect(page.locator('.enginechip')).toContainText('fallback')
-  await page.waitForTimeout(300)
-  await page.evaluate(() => window.testLoss.restoreContext())
-  await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
-  await expect(canvas).toHaveAttribute('data-effect', 'terrain')
-})
+for (const engine of ['native', 'three'])
+  test(
+    'survives and restores a lost WebGL context in ' + engine,
+    async ({ page }) => {
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext
+        Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+          value: function (this: HTMLCanvasElement, ...args: unknown[]) {
+            const result = Reflect.apply(original, this, args)
+            if (args[0] === 'webgl2' && result) window.testGL = result
+            return result
+          },
+        })
+      })
+      await page.goto('/')
+      const canvas = page.locator('.stage canvas')
+      if (engine === 'three') {
+        await page.getByLabel('Filter effects').selectOption('three')
+        await page.getByRole('button', { name: 'Orbital Ring' }).click()
+        await expect(canvas).toHaveAttribute('data-engine', 'three')
+        await expect(canvas).toHaveAttribute('data-effect', 'orbit')
+      }
+      await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
+      await page.evaluate(() => {
+        window.testLoss = window.testGL.getExtension('WEBGL_lose_context')!
+        window.testLoss.loseContext()
+      })
+      await expect(canvas).toHaveAttribute('data-renderer', 'canvas2d')
+      await expect(page.locator('.enginechip')).toContainText('fallback')
+      await page.waitForTimeout(300)
+      await page.evaluate(() => window.testLoss.restoreContext())
+      await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
+      await expect(canvas).toHaveAttribute(
+        'data-effect',
+        engine === 'three' ? 'orbit' : 'terrain',
+      )
+      await expect(canvas).toHaveAttribute(
+        'data-engine',
+        engine === 'three' ? 'three' : 'webgl',
+      )
+    },
+  )
 test('runs signal analysis with the worker fallback when AudioWorklet is unavailable', async ({
   page,
 }) => {

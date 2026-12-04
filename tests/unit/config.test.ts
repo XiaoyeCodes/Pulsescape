@@ -63,3 +63,19 @@ it('stores, replaces and deletes validated user presets', () => {
   expect(savedPresets()).toEqual([])
   vi.unstubAllGlobals()
 })
+it('restores the Three.js engine and opens scenes from before engine selection', () => {
+  const original = currentConfig()
+  try {
+    applyConfig({ ...original, effect: 'orbit', engine: 'three' })
+    expect(fromHash(toHash(currentConfig()))?.engine).toBe('three')
+    expect(
+      parseSaved({ name: 'Orbit', scene: currentConfig() }).scene.engine,
+    ).toBe('three')
+    const legacy = { ...original, engine: undefined }
+    applyConfig(JSON.parse(JSON.stringify(legacy)))
+    expect(studio().engine).toBe('native')
+    expect(() => parseConfig({ ...original, engine: 'bad' })).toThrow()
+  } finally {
+    applyConfig(original)
+  }
+})

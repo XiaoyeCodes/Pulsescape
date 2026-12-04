@@ -57,7 +57,7 @@ export class VisualEngine {
     this.resize()
     void this.switch()
     this.stop = useStudio.subscribe((s, old) => {
-      if (s.effect !== old.effect) void this.switch()
+      if (s.effect !== old.effect || s.engine !== old.engine) void this.switch()
     })
     this.raf = requestAnimationFrame(this.frame)
   }
@@ -98,7 +98,14 @@ export class VisualEngine {
   private async switch() {
     const ticket = ++this.ticket,
       entry = descriptor(studio().effect),
-      mod = await entry.load()
+      engine = studio().engine
+    const presetFactory =
+      engine === 'three'
+        ? (await import('../presets/three')).createThreePreset.bind(
+            null,
+            entry.id,
+          )
+        : (await entry.load()).default
     if (this.disposed || ticket !== this.ticket) return
     if (this.active) {
       this.snapshot.width = this.w
@@ -107,8 +114,8 @@ export class VisualEngine {
       this.transition = performance.now()
     }
     this.release()
-    let preset = mod.default(),
-      layer = entry.renderer === 'webgl' ? this.gpu : this.flat
+    let preset = presetFactory(),
+      layer = preset.renderer === 'webgl' ? this.gpu : this.flat
     const initialValues = studio().values
     const context = (c: HTMLCanvasElement): RenderContext => ({
       canvas: c,
@@ -120,11 +127,11 @@ export class VisualEngine {
       reduced: () => studio().reduced,
     })
     try {
-      if (!this.recovered && entry.renderer === 'webgl')
+      if (!this.recovered && preset.renderer === 'webgl')
         throw Error('Context unavailable')
       preset.init(context(layer))
       renderStats.fallback = false
-      if (entry.renderer === 'webgl') renderStats.contexts = 1
+      if (preset.renderer === 'webgl') renderStats.contexts = 1
     } catch {
       preset.dispose()
       if (this.disposed || ticket !== this.ticket) return
@@ -142,6 +149,11 @@ export class VisualEngine {
     renderStats.switches++
     this.screen.dataset.effect = entry.id
     this.screen.dataset.renderer = preset.renderer
+    this.screen.dataset.engine = renderStats.fallback
+      ? 'canvas2d'
+      : engine === 'three' || entry.id === 'sphere'
+        ? 'three'
+        : preset.renderer
     this.onFallback?.(renderStats.fallback)
   }
   private post(now: number) {

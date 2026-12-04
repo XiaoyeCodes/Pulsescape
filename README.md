@@ -21,6 +21,12 @@ Open the local URL printed by Vite. Choose **Play demo**, drop files or folders,
 
 ## 工作室 · Studio
 
+**效果库 → 全部引擎 → Three.js** 会把当前效果切换到 Three.js。随后点击缩略图即可在同一引擎里浏览全部十种效果，舞台右上角显示实际渲染引擎。选好配色和参数后，可以把引擎选择一并保存到预设或分享链接。
+
+Choose **Effects → All engines → Three.js** to render the current scene with Three.js. All ten gallery entries support this mode. The original Canvas 2D and WebGL effects remain available in the same menu. Older shared scenes reopen with their original renderer.
+
+![十种 Three.js 场景的实际渲染画面 · Frames rendered by the ten Three.js scenes](docs/three-gallery.webp)
+
 | 功能 · Feature     | 操作 · How to use it                                                                                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 音源 · Inputs      | 支持 MP3、WAV、OGG、FLAC、AAC/M4A、WebM/Opus，读取标题、艺术家和封面。Use the microphone button or open **More inputs** for folders, an HTTP(S) audio URL, and tab/system capture on supported browsers.                 |
@@ -73,13 +79,14 @@ pnpm test
 pnpm build
 pnpm test:e2e
 pnpm bench
+pnpm bench --three
 ```
 
 Vitest runs synthetic PCM tests in Node and component tests in muted Chromium. Coverage gates apply to all runtime TypeScript and separately to the analysis directory. Playwright exercises the production build, including seven codec fixtures, context recovery, mobile gestures, offline reload, PNG signatures and decoded WebM audio. GitHub Actions runs the checks on pushes and pull requests.
 
-**性能实测 · Performance.** Windows 11，Core i9-13900H，Intel Iris Xe 集显，Chromium 143.0.7499.4，D3D11，100 Hz。十种效果都以 1920×1080 内部画布测量，平均约 100 FPS。预热后连续切换 20 次，WebGL 上下文始终为 1，全部受测 GPU 对象与 DOM 节点计数前后一致。帧率与所用硬件、屏幕刷新率和浏览器有关。[逐效果数据与堆内存记录](docs/benchmark.json) · [验收清单](docs/ACCEPTANCE.md)
+**性能实测 · Performance.** Windows 11、Core i9-13900H、Intel Iris Xe、Chromium 143、D3D11、100 Hz。以 1920×1080 内部画布逐项测量，十种 Three.js 效果的平均帧率均约为 100 FPS。粒子场景单次绘制 100,000 个点。预热后连续切换 20 次，WebGL 上下文保持 1 个，受测 GPU 对象与 DOM 节点数前后一致。帧率随硬件、刷新率和浏览器变化。[Three.js 实测](docs/benchmark-three.json) · [原版实测](docs/benchmark.json) · [验收清单](docs/ACCEPTANCE.md)
 
-The benchmark records real animation-frame intervals with audible output disabled. It also counts native WebGL allocations and deletions, samples DOM nodes and measures the JS heap after garbage collection. Run `pnpm bench` after a production build to repeat it on another machine.
+Both benchmark modes record animation-frame intervals, GPU draw calls, allocation and deletion counts, DOM nodes and JS heap samples after garbage collection. The Three.js benchmark measured about 100 FPS for every scene on the machine above. Run `pnpm bench` and `pnpm bench --three` after a production build to repeat the measurements.
 
 ## 架构 · Architecture
 
@@ -94,7 +101,7 @@ flowchart LR
   B --> O[OfflineAudioContext + grid worker]
   A --> C[AudioFeatures + beat clock]
   O --> C
-  C --> V[Canvas 2D / WebGL2 preset]
+  C --> V[Canvas 2D / WebGL2 / Three.js preset]
   V --> S[Post-processing + crossfade]
   S --> X[Display / PNG / WebM]
   R --> X
@@ -107,6 +114,7 @@ React 18 和 Zustand 管理界面与低频设置。音频时钟、分析帧和�
 1. 在 `src/visuals/presets/<id>/index.ts` 导出返回 `VisualPreset` 的默认工厂。Implement `init`, `update`, `render`, `resize` and `dispose`. Use `RenderContext.colors()`, `values()` and `reduced()` to honor studio settings.
 2. 在 `src/visuals/core/catalog.ts` 注册唯一 ID、双语名称、渲染器、参数和动态 `load`。Numeric schema entries specify a default, limits and step. The inspector, share decoder and JSON importer use the same schema.
 3. 在 `update(features, dt)` 中记录音频输入，在 `render()` 中绘制。Release geometry, programs, textures, buffers and render targets when the preset is disposed. The sphere demonstrates shared renderer ownership.
-4. 启动开发服务后运行 `node scripts/thumbnails.mjs` 生成实际效果缩略图。Update the expected catalog size in the registry tests, then run the tests and benchmark. The full gallery remains accessible when numeric shortcuts run out.
+4. 在 `src/visuals/presets/three/index.ts` 中为同一 ID 注册 Three.js 场景。Build its scene once, register disposable objects with `ThreeStage.own()`, then return a frame-update function. The two rendering modes share parameters and palettes.
+5. 启动开发服务后运行 `node scripts/thumbnails.mjs` 和 `node scripts/thumbnails.mjs --three` 生成两套真实缩略图。Update the expected catalog size in the registry and browser tests, then run the tests and benchmark.
 
 示例音频由振荡器、包络和确定性噪声生成。The test fixtures are short synthetic tones. Regenerate codec fixtures with FFmpeg using `node scripts/fixtures.mjs`.

@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-04T04:26:27.754Z",
+  "os": "Windows_NT 10.0.26200",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900H",
+  "browser": "143.0.7499.4",
+  "effect": "terrain",
+  "largestPointDraw": 100000,
+  "engine": "three",
+  "speakerOutput": "muted",
+  "performance": {
+    "frames": 1000,
+    "gpuDrawCalls": 2000,
+    "seconds": 10.0001,
+    "meanFps": 99.99900000999989,
+    "medianFrameMs": 10,
+    "p95FrameMs": 10.100000000000364,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "renderBuffer": [
+      1920,
+      1080
+    ]
+  },
+  "scenes": {
+    "terrain": {
+      "frames": 1000,
+      "gpuDrawCalls": 2000,
+      "seconds": 10.0001,
+      "meanFps": 99.99900000999989,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.100000000000364,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "spectra": {
+      "frames": 220,
+      "gpuDrawCalls": 660,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "orbit": {
+      "frames": 221,
+      "gpuDrawCalls": 663,
+      "seconds": 2.2099000000000015,
+      "meanFps": 100.00452509163304,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "scope": {
+      "frames": 220,
+      "gpuDrawCalls": 2420,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "particles": {
+      "frames": 220,
+      "gpuDrawCalls": 440,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "tunnel": {
+      "frames": 221,
+      "gpuDrawCalls": 442,
+      "seconds": 2.2099000000000015,
+      "meanFps": 100.00452509163304,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "fluid": {
+      "frames": 220,
+      "gpuDrawCalls": 2200,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "fractal": {
+      "frames": 220,
+      "gpuDrawCalls": 440,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "sphere": {
+      "frames": 221,
+      "gpuDrawCalls": 442,
+      "seconds": 2.21,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    },
+    "type": {
+      "frames": 220,
+      "gpuDrawCalls": 660,
+      "seconds": 2.2,
+      "meanFps": 100,
+      "medianFrameMs": 10,
+      "p95FrameMs": 10.099999999998545,
+      "viewport": [
+        1920,
+        1080
+      ],
+      "renderBuffer": [
+        1920,
+        1080
+      ]
+    }
+  },
+  "baseline": {
+    "contexts": 1,
+    "objects": {
+      "Buffer": 8,
+      "Framebuffer": 3,
+      "Program": 2,
+      "Renderbuffer": 0,
+      "Shader": 0,
+      "Texture": 5,
+      "VertexArray": 2,
+      "Sampler": 0,
+      "Query": 0,
+      "TransformFeedback": 0
+    },
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "domNodes": 600,
+    "jsHeapBytes": 6627900
+  },
+  "after20": {
+    "contexts": 1,
+    "objects": {
+      "Buffer": 8,
+      "Framebuffer": 3,
+      "Program": 2,
+      "Renderbuffer": 0,
+      "Shader": 0,
+      "Texture": 5,
+      "VertexArray": 2,
+      "Sampler": 0,
+      "Query": 0,
+      "TransformFeedback": 0
+    },
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "domNodes": 600,
+    "jsHeapBytes": 6719268
+  },
+  "heapDeltaBytes": 91368,
+  "errors": []
+}

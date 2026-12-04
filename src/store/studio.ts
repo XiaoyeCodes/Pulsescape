@@ -2,7 +2,9 @@ import { create } from 'zustand'
 import { descriptor } from '../visuals/core/catalog'
 import { defaults } from '../visuals/core/types'
 export type Post = 'bloom' | 'chroma' | 'grain' | 'crt' | 'trails'
+export type Engine = 'native' | 'three'
 export type StudioState = {
+  engine: Engine
   effect: string
   palette: string
   values: Record<string, number>
@@ -12,6 +14,7 @@ export type StudioState = {
   bars: number
 }
 export const useStudio = create<StudioState>(() => ({
+  engine: 'native',
   effect: 'terrain',
   palette: 'ember',
   values: defaults(descriptor('terrain').params),

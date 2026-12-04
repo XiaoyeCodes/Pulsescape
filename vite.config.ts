@@ -4,6 +4,9 @@ import { gzipSync } from 'node:zlib'
 export default defineConfig({
   base: './',
   resolve: { dedupe: ['react', 'react-dom'] },
+  optimizeDeps: {
+    include: ['three/examples/jsm/geometries/RoundedBoxGeometry.js'],
+  },
   plugins: [
     react(),
     {

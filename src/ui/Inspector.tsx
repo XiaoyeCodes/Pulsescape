@@ -68,17 +68,29 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
             </span>
             <select
               aria-label={t('Filter effects', '筛选效果')}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
+              value={s.engine === 'three' ? 'three' : filter}
+              onChange={(e) => {
+                const value = e.target.value
+                setFilter(value === 'three' ? 'all' : value)
+                useStudio.setState({
+                  engine: value === 'three' ? 'three' : 'native',
+                })
+              }}
             >
               <option value="all">{t('All engines', '全部引擎')}</option>
+              <option value="three">Three.js</option>
               <option value="canvas2d">Canvas 2D</option>
               <option value="webgl">WebGL</option>
             </select>
           </div>
           <div className="gallery">
             {catalog
-              .filter((p) => filter === 'all' || p.renderer === filter)
+              .filter(
+                (p) =>
+                  s.engine === 'three' ||
+                  filter === 'all' ||
+                  p.renderer === filter,
+              )
               .map((p) => (
                 <button
                   key={p.id}
@@ -89,7 +101,12 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
                   <img
                     className="thumb"
                     alt=""
-                    src={import.meta.env.BASE_URL + 'art/' + p.id + '.webp'}
+                    src={
+                      import.meta.env.BASE_URL +
+                      (s.engine === 'three' ? 'art/three/' : 'art/') +
+                      p.id +
+                      '.webp'
+                    }
                   />
                   {s.effect === p.id && (
                     <span className="check">

@@ -117,6 +117,8 @@ test('downloads a valid PNG and a WebM with actual audio and selected height', a
   page,
 }) => {
   await start(page)
+  await page.getByLabel('Filter effects').selectOption('three')
+  await expect(page.locator(stage)).toHaveAttribute('data-engine', 'three')
   await page.getByRole('button', { name: 'Export', exact: true }).click()
   const pngPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Snapshot (PNG)' }).click()
@@ -191,6 +193,7 @@ test('presets, hash share and offline PWA restart', async ({
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
+  await page.getByLabel('Filter effects').selectOption('three')
   await page.getByRole('button', { name: 'Orbital Ring' }).click()
   await page.getByTitle('Aurora', { exact: true }).click()
   await page.getByRole('button', { name: 'Controls', exact: true }).click()
@@ -216,6 +219,8 @@ test('presets, hash share and offline PWA restart', async ({
   await page.goto(url)
   await page.reload()
   await expect(page.locator('.stage-bottom')).toContainText('Orbital Ring')
+  await expect(page.locator(stage)).toHaveAttribute('data-engine', 'three')
+  await expect(page.getByLabel('Filter effects')).toHaveValue('three')
   await expect(page.getByTitle('Aurora', { exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
