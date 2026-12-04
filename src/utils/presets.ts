@@ -1,4 +1,5 @@
-import { descriptor, catalog } from '../visuals/core/catalog'
+import { descriptor, allEffects } from '../visuals/core/catalog'
+import { elegantDefinition } from '../visuals/elegant/spec'
 import { cleanParams } from '../visuals/core/types'
 import { palettes } from '../visuals/palettes'
 import { studio, useStudio, type Engine, type Post } from '../store/studio'
@@ -35,8 +36,10 @@ export function parseConfig(raw: unknown): SceneConfig {
     raw.v !== 1 ||
     (raw.engine !== undefined &&
       raw.engine !== 'native' &&
+      raw.engine !== 'elegant' &&
       raw.engine !== 'three') ||
-    !catalog.some((d) => d.id === raw.effect) ||
+    !allEffects.some((d) => d.id === raw.effect) ||
+    (raw.engine === 'elegant' && !elegantDefinition(String(raw.effect))) ||
     !palettes.some((p) => p.id === raw.palette)
   )
     throw Error('Invalid preset')
@@ -50,7 +53,11 @@ export function parseConfig(raw: unknown): SceneConfig {
   ) as Record<Post, boolean>
   return {
     v: 1,
-    engine: raw.engine === 'three' ? 'three' : 'native',
+    engine: elegantDefinition(def.id)
+      ? 'elegant'
+      : raw.engine === 'three'
+        ? 'three'
+        : 'native',
     effect: def.id,
     palette: raw.palette as string,
     values: cleanParams(def.params, record(raw.values) ? raw.values : {}),

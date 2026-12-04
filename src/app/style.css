@@ -1350,6 +1350,32 @@ kbd {
   color: #bdbdbf;
   font-size: 12px;
 }
+.app:not(.immersive) .stage.elegant-stage:not(:fullscreen) {
+  aspect-ratio: 16/9;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+.elegant-stage canvas {
+  touch-action: none;
+}
+.orbit-hint {
+  display: block;
+  margin-top: 5px;
+  color: #d6cfc8;
+  font-size: 11px;
+  text-shadow: 0 1px 5px #000;
+}
+.elegant-links {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #c4aaa0;
+}
+.elegant-links a:hover {
+  text-decoration: underline;
+}
 .colorcontrol input {
   width: 32px;
   height: 24px;

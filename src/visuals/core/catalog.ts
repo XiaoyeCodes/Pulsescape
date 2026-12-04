@@ -1,4 +1,5 @@
 import { speed, intensity, type Descriptor, type Param } from './types'
+import { elegantCatalog } from '../elegant/spec'
 const count = (
   key: string,
   name: string,
@@ -127,5 +128,8 @@ for (const p of catalog)
       initial: -1,
     },
   ]
+export const allEffects = [...catalog, ...elegantCatalog]
+export const collection = (engine: string) =>
+  engine === 'elegant' ? elegantCatalog : catalog
 export const descriptor = (id: string) =>
-  catalog.find((p) => p.id === id) ?? catalog[0]
+  allEffects.find((p) => p.id === id) ?? catalog[0]

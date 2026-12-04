@@ -2,7 +2,7 @@
 
 浏览器端音乐可视化工作室。在本机打开音乐、观察节拍，调出自己的画面，再导出截图或带音轨的视频。**每次打开页面，扬声器监听都默认静音。** 播放、分析和录制都可以在静音状态下进行。
 
-A browser-based music visualization studio. Play local audio, shape ten reactive scenes and export a still or a video with sound. Each new session starts with speaker monitoring muted.
+A browser-based music visualization studio with ten classic effects and five interactive 3D studies. Play local audio, orbit a scene, and export a still or a video with sound. Each new session starts with speaker monitoring muted.
 
 ![Pulsescape 工作室实机截图 · Pulsescape studio running in Chromium](docs/studio.png)
 
@@ -20,6 +20,12 @@ pnpm dev
 Open the local URL printed by Vite. Choose **Play demo**, drop files or folders, or open **Library** to select a track. Click the speaker button when you want audible playback. Files, analysis, settings and exports stay in the browser.
 
 ## 工作室 · Studio
+
+**1.2 新增「Three.js · 优雅系列」**。在效果库的引擎下拉框中选择该项，可切换液态水滴、丝绸飘带、静水涟漪、浑天仪和光尘。左拖旋转，滚轮缩放，右拖平移，双击平滑复位。每个场景支持独立调参、配色、保存、分享与录屏。
+
+Choose **Three.js · Elegant** for five physically lit scenes with interactive cameras. The standalone demo accepts a dropped file or a microphone input and keeps the speaker output silent. Five independently runnable lessons build up the lighting, geometry, materials, audio and post-processing. [五个场景与教学入口 · Scene and lesson guide](docs/ELEGANT.md)
+
+![优雅系列实际渲染 · Elegant collection, rendered by the five modules](docs/elegant-gallery.webp)
 
 **效果库 → 全部引擎 → Three.js** 会把当前效果切换到 Three.js。随后点击缩略图即可在同一引擎里浏览全部十种效果，舞台右上角显示实际渲染引擎。选好配色和参数后，可以把引擎选择一并保存到预设或分享链接。
 
@@ -80,6 +86,7 @@ pnpm build
 pnpm test:e2e
 pnpm bench
 pnpm bench --three
+pnpm bench --elegant
 ```
 
 Vitest runs synthetic PCM tests in Node and component tests in muted Chromium. Coverage gates apply to all runtime TypeScript and separately to the analysis directory. Playwright exercises the production build, including seven codec fixtures, context recovery, mobile gestures, offline reload, PNG signatures and decoded WebM audio. GitHub Actions runs the checks on pushes and pull requests.

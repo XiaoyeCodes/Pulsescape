@@ -14,20 +14,22 @@ export default function PostPanel() {
           ['crt', 'CRT scanlines', '扫描线'],
           ['trails', 'Motion trails', '拖影'],
         ] as const
-      ).map(([id, en, zh]) => (
-        <label key={id}>
-          {t(en, zh)}
-          <input
-            type="checkbox"
-            checked={s.post[id]}
-            onChange={(e) =>
-              useStudio.setState({
-                post: { ...s.post, [id as Post]: e.target.checked },
-              })
-            }
-          />
-        </label>
-      ))}
+      )
+        .filter(([id]) => s.engine !== 'elegant' || id === 'bloom')
+        .map(([id, en, zh]) => (
+          <label key={id}>
+            {t(en, zh)}
+            <input
+              type="checkbox"
+              checked={s.post[id]}
+              onChange={(e) =>
+                useStudio.setState({
+                  post: { ...s.post, [id as Post]: e.target.checked },
+                })
+              }
+            />
+          </label>
+        ))}
     </fieldset>
   )
 }

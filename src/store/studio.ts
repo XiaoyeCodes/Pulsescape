@@ -1,8 +1,9 @@
 import { create } from 'zustand'
 import { descriptor } from '../visuals/core/catalog'
+import { elegantDefinition } from '../visuals/elegant/spec'
 import { defaults } from '../visuals/core/types'
 export type Post = 'bloom' | 'chroma' | 'grain' | 'crt' | 'trails'
-export type Engine = 'native' | 'three'
+export type Engine = 'native' | 'three' | 'elegant'
 export type StudioState = {
   engine: Engine
   effect: string
@@ -28,5 +29,10 @@ export const useStudio = create<StudioState>(() => ({
 export const studio = useStudio.getState
 export function selectEffect(id: string) {
   const p = descriptor(id)
-  useStudio.setState({ effect: p.id, values: defaults(p.params) })
+  const engine = elegantDefinition(p.id)
+    ? 'elegant'
+    : studio().engine === 'elegant'
+      ? 'three'
+      : studio().engine
+  useStudio.setState({ engine, effect: p.id, values: defaults(p.params) })
 }

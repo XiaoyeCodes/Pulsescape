@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LayoutGrid, SlidersHorizontal, Check, Palette } from 'lucide-react'
-import { catalog, descriptor } from '../visuals/core/catalog'
+import { collection, descriptor } from '../visuals/core/catalog'
+import { defaults } from '../visuals/core/types'
 import { palettes, getPalette } from '../visuals/palettes'
 import { useStudio, selectEffect } from '../store/studio'
 import { useText } from '../i18n'
@@ -41,6 +42,7 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
     t = useText(),
     [tab, setTab] = useState('gallery'),
     [filter, setFilter] = useState('all')
+  const catalog = collection(s.engine)
   return (
     <aside className="inspector panel">
       <div className="racktabs">
@@ -68,17 +70,32 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
             </span>
             <select
               aria-label={t('Filter effects', '筛选效果')}
-              value={s.engine === 'three' ? 'three' : filter}
+              value={s.engine !== 'native' ? s.engine : filter}
               onChange={(e) => {
                 const value = e.target.value
-                setFilter(value === 'three' ? 'all' : value)
-                useStudio.setState({
-                  engine: value === 'three' ? 'three' : 'native',
-                })
+                const engine =
+                  value === 'elegant'
+                    ? 'elegant'
+                    : value === 'three'
+                      ? 'three'
+                      : 'native'
+                setFilter(engine !== 'native' ? 'all' : value)
+                const next = collection(engine)
+                if (next.some((item) => item.id === s.effect))
+                  useStudio.setState({ engine })
+                else
+                  useStudio.setState({
+                    engine,
+                    effect: next[0].id,
+                    values: defaults(next[0].params),
+                  })
               }}
             >
               <option value="all">{t('All engines', '全部引擎')}</option>
               <option value="three">Three.js</option>
+              <option value="elegant">
+                {t('Three.js · Elegant', 'Three.js · 优雅系列')}
+              </option>
               <option value="canvas2d">Canvas 2D</option>
               <option value="webgl">WebGL</option>
             </select>
@@ -87,7 +104,7 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
             {catalog
               .filter(
                 (p) =>
-                  s.engine === 'three' ||
+                  s.engine !== 'native' ||
                   filter === 'all' ||
                   p.renderer === filter,
               )
@@ -103,7 +120,11 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
                     alt=""
                     src={
                       import.meta.env.BASE_URL +
-                      (s.engine === 'three' ? 'art/three/' : 'art/') +
+                      (s.engine === 'elegant'
+                        ? 'art/elegant/'
+                        : s.engine === 'three'
+                          ? 'art/three/'
+                          : 'art/') +
                       p.id +
                       '.webp'
                     }
@@ -161,6 +182,32 @@ export default function Inspector({ extra }: { extra?: React.ReactNode }) {
         </div>
       )}
       <div className="palettes">
+        {s.engine === 'elegant' && (
+          <div className="elegant-links">
+            <a
+              href={
+                import.meta.env.BASE_URL +
+                'elegant/index.html?effect=' +
+                s.effect
+              }
+              target="_blank"
+              rel="noopener"
+            >
+              {t('Standalone demo', '独立演示')}
+            </a>
+            <a
+              href={
+                import.meta.env.BASE_URL +
+                'elegant/stage-1/index.html?effect=' +
+                s.effect
+              }
+              target="_blank"
+              rel="noopener"
+            >
+              {t('Five lessons', '五阶段教学')}
+            </a>
+          </div>
+        )}
         <div className="rackheading">
           <Palette />
           <h2>{t('Color palette', '调色板')}</h2>

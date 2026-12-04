@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { audio } from '../audio/player'
 import { player } from '../store/player'
 import { selectEffect, studio } from '../store/studio'
-import { catalog } from '../visuals/core/catalog'
+import { collection } from '../visuals/core/catalog'
 import { different } from '../visuals/core/vj'
 export function fullscreen() {
   if (document.fullscreenElement) return document.exitFullscreen()
@@ -68,9 +68,11 @@ export function useStudioKeys(
       } else if (k === 'arrowup' || k === 'arrowdown') {
         e.preventDefault()
         audio.volume(player().volume + (k === 'arrowup' ? 0.05 : -0.05))
-      } else if (enabled && /^[1-9]$/.test(k)) selectEffect(catalog[+k - 1].id)
-      else if (enabled && k === 'r')
-        selectEffect(different(catalog, studio().effect))
+      } else if (enabled && /^[1-9]$/.test(k)) {
+        const choice = collection(studio().engine)[+k - 1]
+        if (choice) selectEffect(choice.id)
+      } else if (enabled && k === 'r')
+        selectEffect(different(collection(studio().engine), studio().effect))
       else if (enabled && k === 'f') {
         e.preventDefault()
         void fullscreen()?.catch(() => {})

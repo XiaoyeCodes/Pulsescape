@@ -1,0 +1,147 @@
+[
+  {
+    "effect": "liquid",
+    "views": [
+      {
+        "distance": 5.45,
+        "polarDegrees": 80,
+        "darkFraction": 0.785,
+        "peak": 248
+      },
+      {
+        "distance": 2.2,
+        "polarDegrees": 20,
+        "darkFraction": 0.097,
+        "peak": 255
+      },
+      {
+        "distance": 6,
+        "polarDegrees": 100,
+        "darkFraction": 0.822,
+        "peak": 255
+      },
+      {
+        "distance": 5.45,
+        "polarDegrees": 80,
+        "darkFraction": 0.785,
+        "peak": 248
+      }
+    ]
+  },
+  {
+    "effect": "silk",
+    "views": [
+      {
+        "distance": 6.5,
+        "polarDegrees": 84,
+        "darkFraction": 0.844,
+        "peak": 237
+      },
+      {
+        "distance": 3,
+        "polarDegrees": 35,
+        "darkFraction": 0.478,
+        "peak": 238
+      },
+      {
+        "distance": 9,
+        "polarDegrees": 145,
+        "darkFraction": 0.929,
+        "peak": 231
+      },
+      {
+        "distance": 6.5,
+        "polarDegrees": 84,
+        "darkFraction": 0.844,
+        "peak": 236
+      }
+    ]
+  },
+  {
+    "effect": "water",
+    "views": [
+      {
+        "distance": 9.5,
+        "polarDegrees": 78,
+        "darkFraction": 0.805,
+        "peak": 241
+      },
+      {
+        "distance": 4,
+        "polarDegrees": 50,
+        "darkFraction": 0.96,
+        "peak": 67
+      },
+      {
+        "distance": 25,
+        "polarDegrees": 86,
+        "darkFraction": 0.778,
+        "peak": 97
+      },
+      {
+        "distance": 9.5,
+        "polarDegrees": 78,
+        "darkFraction": 0.812,
+        "peak": 240
+      }
+    ]
+  },
+  {
+    "effect": "astrolabe",
+    "views": [
+      {
+        "distance": 4.8,
+        "polarDegrees": 65,
+        "darkFraction": 0.971,
+        "peak": 247
+      },
+      {
+        "distance": 2,
+        "polarDegrees": 5,
+        "darkFraction": 0.847,
+        "peak": 248
+      },
+      {
+        "distance": 7,
+        "polarDegrees": 175,
+        "darkFraction": 0.986,
+        "peak": 245
+      },
+      {
+        "distance": 4.8,
+        "polarDegrees": 65,
+        "darkFraction": 0.973,
+        "peak": 247
+      }
+    ]
+  },
+  {
+    "effect": "dust",
+    "views": [
+      {
+        "distance": 6.3,
+        "polarDegrees": 83,
+        "darkFraction": 0.968,
+        "peak": 188
+      },
+      {
+        "distance": 3,
+        "polarDegrees": 30,
+        "darkFraction": 0.906,
+        "peak": 177
+      },
+      {
+        "distance": 10,
+        "polarDegrees": 150,
+        "darkFraction": 0.988,
+        "peak": 161
+      },
+      {
+        "distance": 6.3,
+        "polarDegrees": 83,
+        "darkFraction": 0.968,
+        "peak": 190
+      }
+    ]
+  }
+]

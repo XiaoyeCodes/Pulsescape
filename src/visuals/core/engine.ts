@@ -14,6 +14,7 @@ export const renderStats = {
   switches: 0,
   scale: 1,
 }
+const atelierColors = ['#ff7a3d', '#98a9b2'] as const
 function canvas() {
   return document.createElement('canvas')
 }
@@ -67,6 +68,8 @@ export class VisualEngine {
     void this.switch()
   }
   private restored = () => {
+    this.shared.get('elegantEnvironment')?.dispose()
+    this.shared.delete('elegantEnvironment')
     this.recovered = true
     void this.switch()
   }
@@ -119,10 +122,15 @@ export class VisualEngine {
     const initialValues = studio().values
     const context = (c: HTMLCanvasElement): RenderContext => ({
       canvas: c,
+      surface: this.screen,
+      bloom: () => studio().post.bloom,
       shared: this.shared,
       values: () =>
         studio().effect === entry.id ? studio().values : initialValues,
-      colors: () => sceneColors(studio().palette, studio().values.tint),
+      colors: () =>
+        engine === 'elegant' && studio().palette === 'ember'
+          ? atelierColors
+          : sceneColors(studio().palette, studio().values.tint),
       text: () => [selected()?.title ?? 'Pulsescape', selected()?.artist ?? ''],
       reduced: () => studio().reduced,
     })
@@ -151,7 +159,7 @@ export class VisualEngine {
     this.screen.dataset.renderer = preset.renderer
     this.screen.dataset.engine = renderStats.fallback
       ? 'canvas2d'
-      : engine === 'three' || entry.id === 'sphere'
+      : engine !== 'native' || entry.id === 'sphere'
         ? 'three'
         : preset.renderer
     this.onFallback?.(renderStats.fallback)
@@ -160,7 +168,8 @@ export class VisualEngine {
     const g = this.g,
       s = studio(),
       p = s.post
-    if (p.bloom) {
+    const classic = s.engine !== 'elegant'
+    if (classic && p.bloom) {
       const b = this.bloom.getContext('2d')!
       b.drawImage(this.layer!, 0, 0, this.bloom.width, this.bloom.height)
       g.globalCompositeOperation = 'screen'
@@ -169,7 +178,7 @@ export class VisualEngine {
       g.globalAlpha = 1
       g.globalCompositeOperation = 'source-over'
     }
-    if (p.chroma) {
+    if (classic && p.chroma) {
       const c = this.tint.getContext('2d')!
       c.drawImage(this.layer!, 0, 0, this.tint.width, this.tint.height)
       c.globalCompositeOperation = 'multiply'
@@ -182,11 +191,11 @@ export class VisualEngine {
       g.globalAlpha = 1
       g.globalCompositeOperation = 'source-over'
     }
-    if (p.crt) {
+    if (classic && p.crt) {
       g.fillStyle = '#0004'
       for (let y = 0; y < this.h; y += 4) g.fillRect(0, y, this.w, 1)
     }
-    if (p.grain) {
+    if (classic && p.grain) {
       if (!this.pattern) {
         const grain = canvas()
         grain.width = grain.height = 64
@@ -220,6 +229,11 @@ export class VisualEngine {
   }
   private frame = (now: number) => {
     if (this.disposed) return
+    if (document.hidden) {
+      this.last = 0
+      this.raf = requestAnimationFrame(this.frame)
+      return
+    }
     const realDt = (now - (this.last || now)) / 1000,
       dt = Math.min(0.1, realDt)
     this.last = now
@@ -244,7 +258,8 @@ export class VisualEngine {
         dt,
       )
       this.active.render()
-      this.g.globalAlpha = studio().post.trails ? 0.28 : 1
+      this.g.globalAlpha =
+        studio().engine !== 'elegant' && studio().post.trails ? 0.28 : 1
       this.g.drawImage(this.layer, 0, 0, this.w, this.h)
       this.g.globalAlpha = 1
       this.post(now)

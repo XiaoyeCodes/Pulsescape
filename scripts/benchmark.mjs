@@ -8,7 +8,9 @@ const server = await preview({
   preview: { host: '127.0.0.1', port: 0 },
 })
 const port = server.httpServer.address().port
-const three = process.argv.includes('--three')
+const elegant = process.argv.includes('--elegant')
+const three = elegant || process.argv.includes('--three')
+const mode = elegant ? 'elegant' : three ? 'three' : 'native'
 const browser = await chromium.launch({
   channel: 'chromium',
   headless: true,
@@ -98,7 +100,7 @@ try {
   })
   await page.goto('http://127.0.0.1:' + port + '/')
   if (three) {
-    await page.getByLabel('Filter effects').selectOption('three')
+    await page.getByLabel('Filter effects').selectOption(mode)
     await page.waitForFunction(
       () => document.querySelector('.stage canvas').dataset.engine === 'three',
     )
@@ -132,7 +134,10 @@ try {
     }
   }
   const performanceData = await page.evaluate(sampleFrames, 10000)
-  const scenes = { terrain: performanceData }
+  const firstScene = await page
+    .locator('.stage canvas')
+    .getAttribute('data-effect')
+  const scenes = { [firstScene]: performanceData }
   const gallery = page.locator('.preset')
   for (let i = 1; i < (await gallery.count()); i++) {
     await page.mouse.move(5, 5)
@@ -186,20 +191,18 @@ try {
       jsHeapBytes: (await session.send('Runtime.getHeapUsage')).usedSize,
     }
   }
-  await cycle()
-  await cycle()
+  for (let n = 0; n < 20 / count; n++) await cycle()
   const baseline = await sample()
-  await cycle()
-  await cycle()
+  for (let n = 0; n < 20 / count; n++) await cycle()
   const after20 = await sample()
   const measurement = {
     date: new Date().toISOString(),
     os: os.type() + ' ' + os.release(),
     cpu: os.cpus()[0].model,
     browser: browser.version(),
-    effect: 'terrain',
+    effect: firstScene,
     largestPointDraw: await page.evaluate(() => window.draws().mostPoints),
-    engine: three ? 'three' : 'native',
+    engine: mode,
     speakerOutput: 'muted',
     performance: performanceData,
     scenes,
@@ -211,12 +214,16 @@ try {
   console.log(JSON.stringify(measurement, null, 2))
   await mkdir('docs', { recursive: true })
   await writeFile(
-    three ? 'docs/benchmark-three.json' : 'docs/benchmark.json',
+    elegant
+      ? 'docs/benchmark-elegant.json'
+      : three
+        ? 'docs/benchmark-three.json'
+        : 'docs/benchmark.json',
     JSON.stringify(measurement, null, 2) + '\n',
   )
   if (
-    Object.keys(scenes).length !== 10 ||
-    measurement.largestPointDraw !== 100000 ||
+    Object.keys(scenes).length !== (elegant ? 5 : 10) ||
+    measurement.largestPointDraw !== (elegant ? 3000 : 100000) ||
     (three &&
       Object.values(scenes).some(
         (scene) => scene.gpuDrawCalls < scene.frames,

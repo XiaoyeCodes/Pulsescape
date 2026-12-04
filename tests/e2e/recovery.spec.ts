@@ -6,7 +6,7 @@ declare global {
   }
 }
 test.use({ locale: 'en-US' })
-for (const engine of ['native', 'three'])
+for (const engine of ['native', 'three', 'elegant'])
   test(
     'survives and restores a lost WebGL context in ' + engine,
     async ({ page }) => {
@@ -28,6 +28,10 @@ for (const engine of ['native', 'three'])
         await expect(canvas).toHaveAttribute('data-engine', 'three')
         await expect(canvas).toHaveAttribute('data-effect', 'orbit')
       }
+      if (engine === 'elegant') {
+        await page.getByLabel('Filter effects').selectOption('elegant')
+        await expect(canvas).toHaveAttribute('data-effect', 'liquid')
+      }
       await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
       await page.evaluate(() => {
         window.testLoss = window.testGL.getExtension('WEBGL_lose_context')!
@@ -40,11 +44,15 @@ for (const engine of ['native', 'three'])
       await expect(canvas).toHaveAttribute('data-renderer', 'webgl')
       await expect(canvas).toHaveAttribute(
         'data-effect',
-        engine === 'three' ? 'orbit' : 'terrain',
+        engine === 'elegant'
+          ? 'liquid'
+          : engine === 'three'
+            ? 'orbit'
+            : 'terrain',
       )
       await expect(canvas).toHaveAttribute(
         'data-engine',
-        engine === 'three' ? 'three' : 'webgl',
+        engine !== 'native' ? 'three' : 'webgl',
       )
     },
   )

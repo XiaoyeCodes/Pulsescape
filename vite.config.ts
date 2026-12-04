@@ -5,7 +5,20 @@ export default defineConfig({
   base: './',
   resolve: { dedupe: ['react', 'react-dom'] },
   optimizeDeps: {
-    include: ['three/examples/jsm/geometries/RoundedBoxGeometry.js'],
+    include: [
+      'three/examples/jsm/geometries/RoundedBoxGeometry.js',
+      ...[
+        'controls/OrbitControls',
+        'environments/RoomEnvironment',
+        'postprocessing/EffectComposer',
+        'postprocessing/RenderPass',
+        'postprocessing/BokehPass',
+        'postprocessing/UnrealBloomPass',
+        'postprocessing/ShaderPass',
+        'postprocessing/OutputPass',
+        'libs/lil-gui.module.min',
+      ].map((path) => 'three/addons/' + path + '.js'),
+    ],
   },
   plugins: [
     react(),
@@ -22,7 +35,12 @@ export default defineConfig({
         for (const chunk of Object.values(bundle))
           if (
             chunk.type === 'chunk' &&
-            (chunk.isEntry ||
+            ((chunk.facadeModuleId
+              ?.replaceAll('\\', '/')
+              .endsWith('/index.html') &&
+              !chunk.facadeModuleId
+                .replaceAll('\\', '/')
+                .includes('/elegant/')) ||
               chunk.facadeModuleId?.endsWith('/presets/terrain/index.ts'))
           )
             visit(chunk.fileName)
@@ -39,6 +57,15 @@ export default defineConfig({
       },
     },
   ],
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    rollupOptions: {
+      input: [
+        'index.html',
+        'elegant/index.html',
+        ...[1, 2, 3, 4, 5].map((i) => 'elegant/stage-' + i + '/index.html'),
+      ],
+    },
+  },
   worker: { format: 'es' },
 })

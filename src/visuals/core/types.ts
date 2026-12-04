@@ -11,6 +11,8 @@ export interface Param {
 }
 export type ParamSchema = readonly Param[]
 export interface RenderContext {
+  surface?: HTMLCanvasElement
+  bloom?: () => boolean
   shared?: Map<string, { dispose(): void }>
   canvas: HTMLCanvasElement
   values: () => Record<string, number>

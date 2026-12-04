@@ -29,7 +29,7 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).th
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(prefix)&&key!==cacheName).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
 event.respondWith(caches.open(cacheName).then(async cache=>{const hit=await cache.match(r);if(hit)return hit;
-if(r.mode==='navigate'&&r.url.startsWith(self.registration.scope))return await cache.match('./index.html')||fetch(r);return fetch(r)}))});`,
+if(r.mode==='navigate'&&r.url.startsWith(self.registration.scope)){const page=new URL(r.url);page.search='';if(page.pathname.endsWith('/'))page.pathname+='index.html';return await cache.match(page.href)||await cache.match('./index.html')||fetch(r)}return fetch(r)}))});`,
 )
 const html = await readFile('dist/index.html', 'utf8'),
   entry = html.match(/src="([^"]+\.js)"/)[1]

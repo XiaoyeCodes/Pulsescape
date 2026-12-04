@@ -1,0 +1,204 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: #101113;
+  color: #e8e3da;
+  font:
+    15px/1.6 system-ui,
+    'Microsoft YaHei',
+    sans-serif;
+}
+main {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 4vw 48px;
+}
+header,
+.heading,
+.tools,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+header {
+  height: 66px;
+  border-bottom: 1px solid #383738;
+}
+header a {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+header span,
+small {
+  color: #a6a19b;
+  font-size: 12px;
+}
+.heading {
+  justify-content: space-between;
+  margin: 26px 0 20px;
+}
+.heading p {
+  margin: 0;
+  color: #c3a38b;
+  font-size: 13px;
+}
+h1,
+h2,
+h3 {
+  font-weight: 520;
+}
+h1 {
+  margin: 2px 0;
+  font-size: clamp(26px, 4vw, 44px);
+  letter-spacing: -0.045em;
+}
+h3 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 255px;
+  gap: 24px;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #16171b;
+  border: 1px solid #333236;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+}
+.badge,
+.frame h2 {
+  pointer-events: none;
+  position: absolute;
+  left: 5%;
+  margin: 0;
+}
+.badge {
+  top: 7%;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: #c7b9a4;
+}
+.frame h2 {
+  bottom: 7%;
+  font-size: clamp(18px, 3vw, 36px);
+  text-shadow: 0 2px 12px #121212;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+button,
+select,
+.file {
+  border: 1px solid #4b4742;
+  border-radius: 6px;
+  background: #252525;
+  padding: 6px 10px;
+  color: #e9e4db;
+  font: inherit;
+  cursor: pointer;
+}
+.tools {
+  margin: 14px 0 6px;
+}
+.tools select {
+  margin-left: 7px;
+}
+aside {
+  border-left: 1px solid #39383a;
+  padding-left: 18px;
+}
+.colour {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+.file {
+  display: block;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.file input {
+  display: block;
+  max-width: 100%;
+  font-size: 11px;
+}
+#sound {
+  margin-top: 22px;
+}
+#sound p {
+  font-size: 12px;
+  color: #c9bba7;
+}
+.lil-gui.root {
+  width: 100%;
+  --background-color: #202122;
+  --widget-color: #3e3c3a;
+  --number-color: #ecc5a7;
+  --text-color: #dedbd6;
+}
+.course {
+  margin-top: 32px;
+  border-top: 1px solid #383738;
+  padding-top: 20px;
+}
+nav {
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+nav a {
+  font-size: 13px;
+  color: #b8a899;
+}
+nav [aria-current] {
+  color: #ffe3c4;
+  text-decoration: underline;
+}
+article {
+  max-width: 82ch;
+  color: #c5c0b9;
+}
+article h2 {
+  font-size: 19px;
+  color: #ede7df;
+}
+section[hidden] {
+  display: none;
+}
+@media (max-width: 780px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    border-left: none;
+    border-top: 1px solid #39383a;
+    padding: 16px 0;
+  }
+  .tools {
+    flex-wrap: wrap;
+  }
+  .heading {
+    margin: 16px 0;
+  }
+  header {
+    height: 52px;
+  }
+}

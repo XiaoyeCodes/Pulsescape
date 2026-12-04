@@ -24,11 +24,12 @@ export default function Stage({
   }, [])
   return (
     <div
-      className="stage"
+      className={'stage' + (engine === 'elegant' ? ' elegant-stage' : '')}
       onTouchStart={(e) => {
         touch.current = [e.touches[0].clientX, e.touches[0].clientY]
       }}
       onTouchEnd={(e) => {
+        if (engine === 'elegant') return
         const x = e.changedTouches[0].clientX - touch.current[0],
           y = e.changedTouches[0].clientY - touch.current[1]
         if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) {
@@ -61,7 +62,7 @@ export default function Stage({
         <span className="enginechip">
           {fallback
             ? t('Canvas 2D fallback', 'Canvas 2D 降级')
-            : engine === 'three' || p.id === 'sphere'
+            : engine !== 'native' || p.id === 'sphere'
               ? 'Three.js'
               : p.renderer === 'webgl'
                 ? 'WebGL 2'
@@ -75,6 +76,14 @@ export default function Stage({
             {t('ACTIVE EFFECT', '当前效果')}
           </small>
           <strong>{t(p.name, p.zh)}</strong>
+          {engine === 'elegant' && (
+            <span className="orbit-hint">
+              {t(
+                'Drag to orbit · Scroll to zoom · Double-click to reset',
+                '拖拽旋转 · 滚轮缩放 · 双击复位',
+              )}
+            </span>
+          )}
         </div>
         <button
           title={t('Fullscreen preview', '全屏预览')}

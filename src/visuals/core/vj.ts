@@ -1,7 +1,7 @@
 import { analysis } from '../../audio/analysis-link'
 import { player } from '../../store/player'
 import { selectEffect, studio, useStudio } from '../../store/studio'
-import { catalog } from './catalog'
+import { collection } from './catalog'
 import { palettes } from '../palettes'
 export function different<T extends { id: string }>(
   items: readonly T[],
@@ -46,7 +46,7 @@ export class VJ {
     ) {
       this.bars = 0
       this.lastSwitch = now
-      selectEffect(different(catalog, s.effect))
+      selectEffect(different(collection(s.engine), s.effect))
       useStudio.setState({ palette: different(palettes, s.palette) })
     }
   }
